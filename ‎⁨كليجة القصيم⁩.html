@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>كليجة القصيم</title>
 <meta name="claude:search" content="لعبة كليجة القصيم: لعبة عبور طرق على الجوال والكمبيوتر. تختار ديرتك وعائلتك، وتمشي بالكليجة بين معالم القصيم في طريق مالها نهاية.">
-<link href="https://fonts.googleapis.com/css2?family=Lalezar&family=Tajawal:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Lalezar&family=Reem+Kufi:wght@700&family=Tajawal:wght@500;700&display=swap" rel="stylesheet">
 <style>
 :root{box-sizing:border-box;--bg:#f3dfb4;--ink:#42210f;--card:#fff6df;--date:#7a3514;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#2a170c;--ink:#fbe8c2;--card:#3d2414;--date:#a9501f}}
@@ -30,6 +30,33 @@ main{background:var(--bg);border-inline:6px double var(--date)}
 h1{background:var(--date);color:#ffe7b0;border-radius:90px 90px 12px 12px;padding:22px 8px 12px;border-bottom:8px double #e6a94d}
 button{border-color:#e6a94d;box-shadow:0 3px 0 #0004}
 #end{inset:16px;bottom:auto;max-height:90%;overflow:auto;background:var(--card);border:4px double var(--date);border-radius:16px;padding:12px}
+
+:root{--bg:#f8f0dc;--panel:#fffaee;--ink:#341509;--gold:#a9761f;--line:#c99a45;--date:#5a1f16}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#1d0e09;--panel:#2e1710;--ink:#f8ead0;--gold:#e8bd6a;--line:#a87a35;--date:#7c2d1c}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#1d0e09;--panel:#2e1710;--ink:#f8ead0;--gold:#e8bd6a;--line:#a87a35;--date:#7c2d1c}
+body{background:radial-gradient(circle at 50% 0,#7c2d1c,#1d0e09 70%)}
+main{background:var(--bg);border-inline:1px solid var(--line);padding:12px}
+h1{font:700 34px 'Reem Kufi',Lalezar,sans-serif;background:linear-gradient(160deg,#7c2d1c,#3a130c);color:#f6d58e;border:1px solid #e8bd6a;border-radius:120px 120px 14px 14px;padding:34px 8px 18px;box-shadow:inset 0 0 0 4px #3a130c,inset 0 0 0 5px #e8bd6a88;margin:2px 0 14px}
+h2,h3{font:700 21px 'Reem Kufi',Lalezar,sans-serif;color:var(--gold);text-align:center;margin:18px 0 6px}
+select,input,button{background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:none}
+button{background:var(--date);color:#fbe6b8}
+#go,#again{background:linear-gradient(180deg,#f6d58e,#c6933c);color:#2a0f07;border-color:#f6d58e;font:400 22px Lalezar,sans-serif;box-shadow:0 4px 14px #0004}
+#fams button{background:var(--panel)}#fams button.on{background:var(--date);color:#fbe6b8}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+#hud{padding:6px 10px;border:1px solid var(--line);border-radius:10px;background:var(--panel);margin-bottom:6px}
+canvas{border:2px solid var(--line)}
+#pad button{margin-bottom:0;margin-top:8px}
+#msg{background:var(--panel);border:1px solid var(--line)}
+#end{background:var(--panel);border:1px solid var(--line);box-shadow:0 10px 40px #0009}
+.board{list-style:none;padding:0;margin:8px 0}
+.board li{display:flex;align-items:center;gap:10px;padding:8px 10px;border-bottom:1px solid #a87a3555}
+.board .n{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;border:1px solid var(--line);font-weight:700}
+.board li:nth-child(-n+3) .n{color:#2a0f07;border:0;background:#f0c86e}
+.board li:nth-child(2) .n{background:#d8d8dc}.board li:nth-child(3) .n{background:#d59a6a}
+.board .who{flex:1;min-width:0}.board small{display:block;opacity:.75}
+.board .pts{font:400 22px Lalezar,sans-serif;color:var(--gold)}
+.board li.me{background:#c99a4533;border-radius:10px}
+.note{text-align:center;font-size:14px;opacity:.8;margin:4px 0}
 </style>
 </head>
 <body>
@@ -45,10 +72,11 @@ button{border-color:#e6a94d;box-shadow:0 3px 0 #0004}
 <select id="wear"><option value="shemagh">شماغ</option><option value="bisht">بشت</option><option value="khoos">تاج خوص</option><option value="glass">نظارة</option></select>
 <p id="hello" aria-live="polite"></p>
 <button id="go">يلا نبدأ</button>
+<h2>ترتيب العوائل</h2><p class="note"></p><ol class="board"></ol>
 </section>
 <section id="game">
 <div id="hud"><span id="st"></span><span id="sc"></span></div>
-<div id="wrap"><canvas id="c"></canvas><div id="msg"></div><div id="end"><h3 id="res"></h3><b>ترتيب العوائل على هذا الجهاز</b><ol id="board"></ol><button id="again">العب مرة ثانية</button><button id="back">غيّر الديرة</button></div></div>
+<div id="wrap"><canvas id="c"></canvas><div id="msg"></div><div id="end"><h3 id="res"></h3><h3>ترتيب العوائل</h3><p class="note"></p><ol class="board"></ol><button id="again">العب مرة ثانية</button><button id="back">غيّر الديرة</button></div></div>
 <div id="pad"><button data-m="-1,0">◀</button><button data-m="0,1">▲</button><button data-m="0,-1">▼</button><button data-m="1,0">▶</button></div>
 </section>
 </main>
@@ -143,7 +171,7 @@ function start(){store.area=$("area").value;store.fam=fam;store.nick=$("nick").v
 STOPS=[BASE.find(s=>s[0]===store.area)||[store.area,"سوق الديرة","souq"],...BASE.filter(s=>s[0]!==store.area)].slice(0,10);makeRows();p={c:3,r:0};score=0;lives=3;reached=0;cam=0;idle=0;sr=-5;on=true;$("home").style.display="none";$("game").style.display="flex";$("end").style.display="none";
 say(`حيّاك يا ${store.nick||"كليجة"}! الطريق مالها نهاية`);hud();cancelAnimationFrame(timer);last=performance.now();timer=requestAnimationFrame(loop)}
 $("go").onclick=()=>{if(!fam){$("hello").textContent="اختر عائلتك أو أضفها أول.";return}start()};
-$("again").onclick=start;$("back").onclick=()=>{on=false;$("game").style.display="none";$("home").style.display="block"};
+$("again").onclick=start;$("back").onclick=()=>{on=false;$("game").style.display="none";$("home").style.display="block";paint()};
 let mt;function say(t){$("msg").textContent=t;$("msg").style.display="block";clearTimeout(mt);mt=setTimeout(()=>$("msg").style.display="none",2600)}
 function hud(){$("st").textContent=`المحطة ${reached}  ${"❤️".repeat(lives)}`;$("sc").textContent=`النقاط ${score}`}
 function move(dc,dr){if(!on)return;grow(p.r+40);const c=p.c+dc,r=p.r+dr;if(c<0||c>6||r<0||rows[r].b[c])return;p.c=c;p.r=r;idle=0;beep(330,.05);
@@ -171,7 +199,23 @@ X.save();X.beginPath();X.arc(x,y,R*.72,0,7);X.clip();X.strokeStyle="#8a491566";X
 for(let i=0;i<26;i++){const a=i*2.4,d=R*.85*Math.sqrt(i/26);dot(i%3?"#7a3b0f88":"#ffe3a688",x+Math.cos(a)*d,y+Math.sin(a)*d,R*.035)}dot("#fff5",x-R*.35,y-R*.45,R*.14)}
 function house(x,y,u,n,lit){box("#b57a44",x-u*.5,y-u*.55,u,u*.95);for(let i=0;i<4;i++){X.fillStyle="#f4e3c1";X.beginPath();X.moveTo(x-u*.5+i*u/4,y-u*.55);X.lineTo(x-u*.375+i*u/4,y-u*.75);X.lineTo(x-u*.25+i*u/4,y-u*.55);X.fill()}
 box("#f4e3c1",x-u*.5,y-u*.42,u,u*.06);if(lit)dot("#ffd45a66",x,y+u*.16,u*.46);box(lit?"#ffd45a":"#4a2410",x-u*.18,y-u*.08,u*.36,u*.48);["#c0282a","#e6a94d","#2f7f78"].forEach((c,i)=>dot(c,x,y+u*(.02+i*.13),u*.05));box("#4a2410",x-u*.33,y-u*.3,u*.14,u*.14);box("#4a2410",x+u*.19,y-u*.3,u*.14,u*.14);if(n){box("#fff6df",x-u*.49,y-u*.55,u*.98,u*.26);X.fillStyle="#42210f";X.font=`700 ${u*.21}px Tajawal`;X.fillText(n,x,y-u*.42,u*.94)}}
-function rank(t){$("res").textContent=t;const k=store.area+" | "+store.fam;store.board=store.board||{};store.board[k]=Math.max(score,store.board[k]||0);save();$("board").textContent="";Object.entries(store.board).sort((a,b)=>b[1]-a[1]).slice(0,10).forEach(([n,s])=>{const li=document.createElement("li");li.textContent=`${n}: ${s}`;$("board").append(li)});$("msg").style.display="none";$("end").style.display="block"}
+// ===== ترتيب العوائل المشترك =====
+let db=null,shared=null,status="جاري تحميل الترتيب…";
+const famKey=(a,f)=>a+"|"+norm(f),docId=k=>Array.from(k,c=>c.charCodeAt(0).toString(36)).join("_");
+function paint(){const local=Object.entries(store.board||{}).map(([k,v])=>{const [area,f]=k.split(" | ");return{area,fam:f,score:v}});
+const rows=(shared||local).slice().sort((a,b)=>b.score-a.score),mine=famKey(store.area,store.fam||"");
+document.querySelectorAll(".note").forEach(n=>n.textContent=status||(rows.length?"أفضل نتيجة لكل عائلة":"ما فيه نتائج للحين، كن أول من يسجّل لعائلته."));
+document.querySelectorAll(".board").forEach(ol=>{ol.textContent="";rows.forEach((r,i)=>{const me=famKey(r.area,r.fam)===mine;if(i>=10&&!me)return;
+const li=document.createElement("li");if(me)li.className="me";const el=(c,t)=>{const e=document.createElement("span");e.className=c;e.textContent=t;li.append(e);return e};
+el("n",i+1);const w=el("who",r.fam),sm=document.createElement("small");sm.textContent=r.nick?`${r.area}، سجّلها ${r.nick}`:r.area;w.append(sm);el("pts",r.score);ol.append(li)})})}
+const offline=()=>{shared=null;status="الترتيب المشترك غير متاح الآن، هذي نتائج جهازك فقط.";paint()};
+const ready=(async()=>{try{db=window.claude?await window.claude.use("db"):null;if(!db)return offline();
+db.collection("families").orderBy("score","desc").limit(300).onSnapshot(q=>{shared=q.docs.map(d=>d.data()).filter(d=>d&&typeof d.fam==="string"&&typeof d.area==="string"&&Number.isFinite(d.score));status="";paint()},offline)}catch(e){offline()}})();
+async function submit(e){await ready;if(!db)return;try{const ref=db.doc("families/"+docId(famKey(e.area,e.fam))),old=await ref.get();
+if(!old.exists||!(old.data().score>=e.score))await ref.set(e)}catch(err){status="ما قدرنا نحفظ نتيجتك في الترتيب المشترك.";paint()}}
+function rank(t){$("res").textContent=t;const k=store.area+" | "+store.fam;store.board=store.board||{};store.board[k]=Math.max(score,store.board[k]||0);save();
+if(score>0)submit({area:store.area,fam:store.fam,score,nick:store.nick||""});paint();$("msg").style.display="none";$("end").style.display="block"}
+setTimeout(()=>{if(!shared&&status.startsWith("جاري"))offline()},10000);paint();
 function kleija(x,y,u,w){const R=u*.45;
 if(w==="bisht"){X.fillStyle="#3b2314";X.beginPath();X.moveTo(x-R*1.3,y+R);X.lineTo(x-R*.7,y-R*.4);X.lineTo(x+R*.7,y-R*.4);X.lineTo(x+R*1.3,y+R);X.fill()}
 box("#5c2f14",x-R*.6,y+R*.8,R*.4,R*.45);box("#5c2f14",x+R*.2,y+R*.8,R*.4,R*.45);
