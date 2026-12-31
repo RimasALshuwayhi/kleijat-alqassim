@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>كليجة القصيم</title>
+<meta name="claude:search" content="لعبة كليجة القصيم: لعبة عبور طرق على الجوال والكمبيوتر. تختار ديرتك وعائلتك، وتمشي بالكليجة بين معالم القصيم في طريق مالها نهاية.">
+<link href="https://fonts.googleapis.com/css2?family=Lalezar&family=Tajawal:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{box-sizing:border-box;--bg:#f3dfb4;--ink:#42210f;--card:#fff6df;--date:#7a3514;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#2a170c;--ink:#fbe8c2;--card:#3d2414;--date:#a9501f}}
+*{box-sizing:inherit}html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:500 16px Tajawal,sans-serif;display:flex;justify-content:center}
+main{width:min(100%,430px);height:100%;display:flex;flex-direction:column;padding:10px;overflow:auto}
+h1{font:400 40px Lalezar,sans-serif;text-align:center;margin:6px 0}
+select,input,button{font:700 16px Tajawal,sans-serif;width:100%;padding:11px;margin:4px 0;border-radius:10px;border:2px solid var(--date);background:var(--card);color:var(--ink)}
+button{background:var(--date);color:#fff;cursor:pointer}
+#fams{max-height:130px;overflow:auto;display:flex;flex-wrap:wrap;gap:6px}
+#fams button{width:auto;background:var(--card);color:var(--ink)}
+#fams button.on{background:var(--date);color:#fff}
+#game{display:none;flex:1;flex-direction:column;min-height:0}
+#hud{display:flex;justify-content:space-between;font-weight:700}
+#wrap{flex:1;min-height:0;position:relative}
+canvas{width:100%;height:100%;display:block;border-radius:12px;touch-action:none}
+#msg{position:absolute;top:10px;inset-inline:10px;background:var(--card);border-radius:10px;padding:8px;text-align:center;display:none}
+#end{position:absolute;inset:auto 30px 40%;display:none}
+#pad{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;direction:ltr}
+body{background-image:linear-gradient(135deg,#a9672f22 25%,transparent 25%),linear-gradient(225deg,#a9672f22 25%,transparent 25%);background-size:28px 28px}
+main{background:var(--bg);border-inline:6px double var(--date)}
+h1{background:var(--date);color:#ffe7b0;border-radius:90px 90px 12px 12px;padding:22px 8px 12px;border-bottom:8px double #e6a94d}
+button{border-color:#e6a94d;box-shadow:0 3px 0 #0004}
+#end{inset:16px;bottom:auto;max-height:90%;overflow:auto;background:var(--card);border:4px double var(--date);border-radius:16px;padding:12px}
+</style>
+</head>
+<body>
+<main>
+<section id="home">
+<h1>من أي ديرة أنت؟</h1>
+<select id="area"></select>
+<input id="q" placeholder="ابحث عن عائلتك">
+<div id="fams"></div>
+<input id="nf" placeholder="عائلتي غير موجودة؟ اكتبها هنا">
+<button id="add">أضف عائلتي</button>
+<input id="nick" placeholder="سمِّ كليجتك">
+<select id="wear"><option value="shemagh">شماغ</option><option value="bisht">بشت</option><option value="khoos">تاج خوص</option><option value="glass">نظارة</option></select>
+<p id="hello" aria-live="polite"></p>
+<button id="go">يلا نبدأ</button>
+</section>
+<section id="game">
+<div id="hud"><span id="st"></span><span id="sc"></span></div>
+<div id="wrap"><canvas id="c"></canvas><div id="msg"></div><div id="end"><h3 id="res"></h3><b>ترتيب العوائل على هذا الجهاز</b><ol id="board"></ol><button id="again">العب مرة ثانية</button><button id="back">غيّر الديرة</button></div></div>
+<div id="pad"><button data-m="-1,0">◀</button><button data-m="0,1">▲</button><button data-m="0,-1">▼</button><button data-m="1,0">▶</button></div>
+</section>
+</main>
+<script>
+// ===== البيانات: عدّل هنا =====
+const DIRAS={
+"بريدة":["بريدة","الشقّة","الطرفية","البصر","القوارة","الفوارة"],
+"عنيزة":["عنيزة","الروغاني","وادي الجناح","وادي أبو علي","العوشزية"],
+"الرس":["الرس","دخنة","الشنانة","الخريشاء","الدحلة","المطية","الغيدانية"],
+"المذنب":["المذنب","العمار","الثامرية","روضة الحسو","المربع","الخرماء","الخرماء الشمالية","سامودة","ربيق","الملقاء"],
+"البكيرية":["البكيرية","الهلالية","الشيحية","الفويلق","كحلة","الضلفعة","الأرطاوي","مشاش جرود","الفيضة","النجبة","ساق"],
+"البدائع":["البدائع","الأبرق","دهيماء","علباء","الأحمدية"],
+"الأسياح":["الأسياح","خصيبة","أبا الورود","ضيدة","حنيظل","طريف الأسياح","البرود","التنومة","الجعلة","البندرية","البعيثة","قبة"],
+"ديار ثانية":["النبهانية","عيون الجواء","رياض الخبراء","الخبراء","الشماسية","عقلة الصقور","ضرية","أبانات","قصر ابن عقيل","القرين"]};
+// مختارات من «معجم أنساب الأسر المتحضرة في القصيم» للسعران، وليست كاملة
+const RAW=`بريدة:البليهد،التويجري،الحجيلان،الربدي،الرواف،الدباسي،العجلان،المحيميد
+عنيزة:البسام،العثيمين،القاضي،الخويطر،الشبل،السليم،الذكير،المانع،النعيم
+الرس:العساف،الغفيلي،الضلعان،الخليفة،الرميح،الحناكي،العواجي
+المذنب:الخريدلي،العقيلي،الدهلاوي،المعجل،الوهيد،الخشيبان
+البكيرية:السويلم،الخضير،اللحيدان،العمير،السبيّل
+البدائع:الوابل،المنيع،السلمي،الحطاب
+الخبراء:الشقرون،العقيل،المصيري
+رياض الخبراء:الغنام،القاسم،السويلم،الصقيهي
+الشماسية:الفوزان،اللاحم،الهميلي
+الأسياح:الجاسر،الحبيشي،الجريس،المنديل
+الشقّة:الشويهي،القصير،البعيمي،الجوعي،المديهش،الزميع،السكاكر
+البصر:الرفيعي،الحزيمي،البصير
+الطرفية:السلومي،المنديل،السيحان
+القوارة:الجبيلي،الغانم،الحجاج،العمار
+عيون الجواء:البطاح،اللميلم،الزلال،القبلان
+دخنة:البتلا،البهيمة
+الشنانة:العلوان،السبيل،الفلاح
+الهلالية:الدريبي،المانع
+الشيحية:العبودي،الماضي
+الضلفعة:المقوشي،اليوسف
+خصيبة:الشملان،السودان
+أبا الورود:البخيتان،المشاري
+التنومة:الطيار،الزيد
+عقلة الصقور:الشدادي،الشطير
+ضرية:العطيل،البصيص
+النبهانية:القويعي،المصري`;
+const MORE=`بريدة:الباحوث،البازعي،الجبهان،الدريبي،السعران،الشماسي،العرفج،الفوزان
+عنيزة:الزامل،السحيمي،الصيخان،الفياض،المطوع،السناني
+الرس:الرشيد،المحيسن،الخليوي،الصيخان
+العمار:الجبرين،الشبيب
+العوشزية:المطرودي
+الفوارة:أبو عون،المعتق
+النجبة:الحويفي
+الفيضة:النوفل
+حنيظل:الجحيش،الطريس،العويمر،المعزي
+طريف الأسياح:الجاسر،العايد،الفراج
+قبة:الدلهوم
+الجعلة:الجطلي،الصافي،الهاملي
+البندرية:القحص
+الأحمدية:البتلا
+الدحلة:البلاجي
+روضة الحسو:الشتيلي
+القرين:الناقي
+قصر ابن عقيل:الحواسي،الدميجي،الشويقي،الغالب`;
+const FAMS={};(RAW+"\n"+MORE).split("\n").forEach(l=>{const [d,f]=l.split(":");FAMS[d]=[...new Set([...(FAMS[d]||[]),...f.split("،")])]});
+// المحطات: [الديرة، المعلم، الرسمة]
+const BASE=[["بريدة","برج المياه، سوق التمور، متحف العقيلات","tower","camel"],["عنيزة","بيت البسام وسوق المسوكف","house","souq"],["البكيرية","مقصورة السويلم","maq"],["الرس","برج الشنانة","shan"],["المذنب","القرية التراثية","house"],["عيون الجواء","صخرة عنترة","rock"],["البدائع","مزارع النخيل","palm"],["الأسياح","سوق الديرة","souq"],["رياض الخبراء","سوق الديرة","souq"],["الشقّة","مزارع النخيل","palm"]];
+let STOPS=BASE;
+// ===== اللعبة =====
+const $=id=>document.getElementById(id),C=$("c"),X=C.getContext("2d");
+let store={};try{store=JSON.parse(localStorage.getItem("kleija"))||{}}catch(e){}
+store.added=store.added||{};
+const save=()=>{try{localStorage.setItem("kleija",JSON.stringify(store))}catch(e){}};
+const norm=s=>s.replace(/[\u064B-\u0652ـ]/g,"").replace(/[أإآ]/g,"ا").replace(/ة/g,"ه").replace(/^ال/,"").replace(/\s+/g," ").trim();
+for(const g in DIRAS){const o=document.createElement("optgroup");o.label=g;DIRAS[g].forEach(d=>o.append(new Option(FAMS[d]?`${d} (${FAMS[d].length})`:`${d} (بدون أسماء بعد)`,d)));$("area").append(o)}
+let fam=store.fam||"";if(store.area)$("area").value=store.area;$("nick").value=store.nick||"";$("wear").value=store.wear||"shemagh";
+const list=()=>[...(FAMS[$("area").value]||[]),...(store.added[$("area").value]||[])].sort((a,b)=>a.localeCompare(b,"ar"));
+function show(){const all=list();if(!all.includes(fam))fam="";$("fams").textContent="";
+all.filter(f=>norm(f).includes(norm($("q").value))).forEach(f=>{const b=document.createElement("button");b.textContent=f;b.className=f===fam?"on":"";b.onclick=()=>{fam=f;show()};$("fams").append(b)});
+if(!$("fams").children.length)$("fams").textContent="ما فيه اسم مطابق، أضف عائلتك تحت.";
+$("hello").textContent=fam?`يا مرحبا بأهل ${$("area").value} من عائلة ${fam}! استعدوا لمغامرة كليجة القصيم.`:""}
+$("area").onchange=()=>{$("q").value="";show()};$("q").oninput=show;
+$("add").onclick=()=>{const v=$("nf").value.trim();if(!v)return;const a=$("area").value,old=list().find(f=>norm(f)===norm(v));
+if(!old){(store.added[a]=store.added[a]||[]).push(v);save()}fam=old||v;$("nf").value="";$("q").value="";show()};
+show();
+let ac;function beep(f,d=.1){try{ac=ac||new AudioContext();const o=ac.createOscillator(),g=ac.createGain();o.type="triangle";o.frequency.value=f;g.gain.value=.08;o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}}
+let idle=0,sr=-5,rows,p,score,lives,reached,on=false,cam=0,last,timer;
+const rnd=n=>Math.random()*n|0;
+function makeRows(){rows=[];grow(40)}
+function grow(to){for(let r=rows.length;r<=to;r++){const row={t:"safe",m:[],b:{},pick:null};
+const o=r%8;row.n={};if(o===2||o===4||o===6){const f=FAMS[STOPS[(r/8|0)%STOPS.length][0]]||[];let j=(o/2-1)*4;for(const c of[0,1,5,6]){if(o===4&&c===5){row.b[c]="B";continue}row.b[c]="H";row.n[c]=f[j++]}}else if(o>1){const lv=Math.min(r/80,1.3);row.t=o===3?"road":o===5?"sand":"farm";
+if(row.t==="farm"){for(let i=0;i<2;i++){const c=rnd(7);if(c!==3)row.b[c]=["🌴","🪨","📦","🚧"][rnd(4)]}}
+else{const v=(.9+lv*1.8+Math.random()*.5)*(rnd(2)?1:-1),e=row.t==="road"?["🚗","🚙","🛻"][rnd(3)]:["🐐","🐍"][rnd(2)],n=lv>.5?3:2;for(let i=0;i<n;i++)row.m.push({x:i*9/n+Math.random(),v,e})}}
+if(r%8&&Math.random()<.45){const c=rnd(7);if(!row.b[c])row.pick={c,e:["kleija","🌰","🪙","☕"][rnd(4)]}}
+rows.push(row)}}
+function start(){store.area=$("area").value;store.fam=fam;store.nick=$("nick").value.trim();store.wear=$("wear").value;save();
+STOPS=[BASE.find(s=>s[0]===store.area)||[store.area,"سوق الديرة","souq"],...BASE.filter(s=>s[0]!==store.area)].slice(0,10);makeRows();p={c:3,r:0};score=0;lives=3;reached=0;cam=0;idle=0;sr=-5;on=true;$("home").style.display="none";$("game").style.display="flex";$("end").style.display="none";
+say(`حيّاك يا ${store.nick||"كليجة"}! الطريق مالها نهاية`);hud();cancelAnimationFrame(timer);last=performance.now();timer=requestAnimationFrame(loop)}
+$("go").onclick=()=>{if(!fam){$("hello").textContent="اختر عائلتك أو أضفها أول.";return}start()};
+$("again").onclick=start;$("back").onclick=()=>{on=false;$("game").style.display="none";$("home").style.display="block"};
+let mt;function say(t){$("msg").textContent=t;$("msg").style.display="block";clearTimeout(mt);mt=setTimeout(()=>$("msg").style.display="none",2600)}
+function hud(){$("st").textContent=`المحطة ${reached}  ${"❤️".repeat(lives)}`;$("sc").textContent=`النقاط ${score}`}
+function move(dc,dr){if(!on)return;grow(p.r+40);const c=p.c+dc,r=p.r+dr;if(c<0||c>6||r<0||rows[r].b[c])return;p.c=c;p.r=r;idle=0;beep(330,.05);
+const k=rows[r].pick;if(k&&k.c===c){score+=k.e==="kleija"?20:10;rows[r].pick=null;beep(880)}
+if(r===(reached+1)*8){const s=STOPS[reached++%STOPS.length];score+=50;beep(660,.3);say(`وصلت إلى ديرة ${s[0]}: ${s[1]}`);}hud()}
+function hit(){lives--;beep(110,.4);if(!lives){on=false;rank(`راحت عليك! نقاطك ${score}`)}else{p={c:3,r:reached*8};idle=0;say("أوه! ارجع من آخر محطة")}hud()}
+addEventListener("keydown",e=>{const m={ArrowUp:[0,1],ArrowDown:[0,-1],ArrowLeft:[-1,0],ArrowRight:[1,0]}[e.key];if(m&&on){e.preventDefault();move(...m)}});
+document.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>move(...b.dataset.m.split(",").map(Number)));
+let sx,sy;C.onpointerdown=e=>{sx=e.clientX;sy=e.clientY};C.onpointerup=e=>{const x=e.clientX-sx,y=e.clientY-sy;if(Math.hypot(x,y)<20)move(0,1);else Math.abs(x)>Math.abs(y)?move(Math.sign(x),0):move(0,-Math.sign(y))};
+const box=(c,x,y,w,h)=>{X.fillStyle=c;X.fillRect(x,y,w,h)};
+const dot=(c,x,y,r)=>{X.fillStyle=c;X.beginPath();X.arc(x,y,r,0,7);X.fill()};
+const emo=(e,x,y,s,flip)=>{X.save();X.translate(x,y);if(flip)X.scale(-1,1);X.font=s+"px sans-serif";X.fillStyle="#000";X.fillText(e,0,0);X.restore()};
+function land(k,x,y,u){const M="#a9672f",D="#5c2f14";
+if(k==="tower"){const P=(c,a)=>{X.fillStyle=c;X.beginPath();a.forEach(([i,j])=>X.lineTo(x+i*u,y+j*u));X.fill()};P("#f2ead8",[[-.28,.4],[-.1,-1],[.1,-1],[.28,.4]]);P("#e8dfc8",[[-.1,-1],[-.75,-1.6],[.75,-1.6],[.1,-1]]);P("#2f7f9a",[[-.75,-1.6],[-.6,-1.95],[.6,-1.95],[.75,-1.6]]);P("#f2ead8",[[-.6,-1.95],[0,-2.2],[.6,-1.95]]);for(let i=-3;i<4;i++)box("#2f7f9a",x+i*u*.17-u*.03,y-u*1.55,u*.06,u*.2)}
+else if(k==="shan"||k==="maq"){const t=k==="shan"?.18:.34;X.fillStyle=M;X.beginPath();X.moveTo(x-u*.45,y+u*.4);X.lineTo(x-u*t,y-u*1.5);X.lineTo(x+u*t,y-u*1.5);X.lineTo(x+u*.45,y+u*.4);X.fill();for(let i=0;i<3;i++)box(D,x-u*.05,y-u*1.2+i*u*.45,u*.1,u*.18)}
+else if(k==="rock"){X.fillStyle="#8a5a44";X.beginPath();X.moveTo(x-u,y+u*.4);X.lineTo(x-u*.5,y-u*.8);X.lineTo(x,y-u*.3);X.lineTo(x+u*.35,y-u*1.2);X.lineTo(x+u,y+u*.4);X.fill()}
+else if(k==="palm"){for(let i=-1;i<2;i++)emo("🌴",x+i*u*.8,y-u*.2,u*1.1)}
+else{box(M,x-u,y-u*.7,u*2,u*1.1);for(let i=0;i<7;i++){X.fillStyle=M;X.beginPath();X.moveTo(x-u+i*u*2/7,y-u*.7);X.lineTo(x-u+(i+.5)*u*2/7,y-u);X.lineTo(x-u+(i+1)*u*2/7,y-u*.7);X.fill()}
+box(D,x-u*.18,y-u*.15,u*.36,u*.55);
+if(k==="souq"||k==="tamr")for(let i=0;i<6;i++)box(i%2?"#fff":"#b7372b",x-u+i*u/3,y-u*.45,u/3,u*.25);
+if(k==="tamr")emo("📦",x-u*.6,y+u*.15,u*.5);if(k==="camel")emo("🐪",x+u*.6,y+u*.1,u*.6,true)}}
+function cookie(x,y,R){X.fillStyle="#0003";X.beginPath();X.ellipse(x+R*.1,y+R*.9,R*.9,R*.25,0,0,7);X.fill();for(let i=0;i<22;i++)dot("#99561b",x+Math.cos(i*.2856)*R*.93,y+Math.sin(i*.2856)*R*.93,R*.13);
+const g=X.createRadialGradient(x-R*.3,y-R*.35,R*.1,x,y,R);g.addColorStop(0,"#f8d68a");g.addColorStop(.65,"#dc983f");g.addColorStop(1,"#a75f1f");dot(g,x,y,R*.93);
+X.save();X.beginPath();X.arc(x,y,R*.72,0,7);X.clip();X.strokeStyle="#8a491566";X.lineWidth=R*.05;X.beginPath();for(let i=-4;i<5;i++){const d=i*R*.3;X.moveTo(x+d-R,y-R);X.lineTo(x+d+R,y+R);X.moveTo(x+d+R,y-R);X.lineTo(x+d-R,y+R)}X.stroke();X.restore();
+for(let i=0;i<26;i++){const a=i*2.4,d=R*.85*Math.sqrt(i/26);dot(i%3?"#7a3b0f88":"#ffe3a688",x+Math.cos(a)*d,y+Math.sin(a)*d,R*.035)}dot("#fff5",x-R*.35,y-R*.45,R*.14)}
+function house(x,y,u,n,lit){box("#b57a44",x-u*.5,y-u*.55,u,u*.95);for(let i=0;i<4;i++){X.fillStyle="#f4e3c1";X.beginPath();X.moveTo(x-u*.5+i*u/4,y-u*.55);X.lineTo(x-u*.375+i*u/4,y-u*.75);X.lineTo(x-u*.25+i*u/4,y-u*.55);X.fill()}
+box("#f4e3c1",x-u*.5,y-u*.42,u,u*.06);if(lit)dot("#ffd45a66",x,y+u*.16,u*.46);box(lit?"#ffd45a":"#4a2410",x-u*.18,y-u*.08,u*.36,u*.48);["#c0282a","#e6a94d","#2f7f78"].forEach((c,i)=>dot(c,x,y+u*(.02+i*.13),u*.05));box("#4a2410",x-u*.33,y-u*.3,u*.14,u*.14);box("#4a2410",x+u*.19,y-u*.3,u*.14,u*.14);if(n){box("#fff6df",x-u*.49,y-u*.55,u*.98,u*.26);X.fillStyle="#42210f";X.font=`700 ${u*.21}px Tajawal`;X.fillText(n,x,y-u*.42,u*.94)}}
+function rank(t){$("res").textContent=t;const k=store.area+" | "+store.fam;store.board=store.board||{};store.board[k]=Math.max(score,store.board[k]||0);save();$("board").textContent="";Object.entries(store.board).sort((a,b)=>b[1]-a[1]).slice(0,10).forEach(([n,s])=>{const li=document.createElement("li");li.textContent=`${n}: ${s}`;$("board").append(li)});$("msg").style.display="none";$("end").style.display="block"}
+function kleija(x,y,u,w){const R=u*.45;
+if(w==="bisht"){X.fillStyle="#3b2314";X.beginPath();X.moveTo(x-R*1.3,y+R);X.lineTo(x-R*.7,y-R*.4);X.lineTo(x+R*.7,y-R*.4);X.lineTo(x+R*1.3,y+R);X.fill()}
+box("#5c2f14",x-R*.6,y+R*.8,R*.4,R*.45);box("#5c2f14",x+R*.2,y+R*.8,R*.4,R*.45);
+cookie(x,y,R);
+dot("#2b1408",x-R*.28,y-R*.05,R*.11);dot("#2b1408",x+R*.28,y-R*.05,R*.11);dot("#e0705a",x-R*.45,y+R*.2,R*.1);dot("#e0705a",x+R*.45,y+R*.2,R*.1);
+X.strokeStyle="#2b1408";X.lineWidth=R*.08;X.beginPath();X.arc(x,y+R*.15,R*.22,.2,2.9);X.stroke();
+if(w==="shemagh"){X.fillStyle="#fff";X.beginPath();X.arc(x,y-R*.35,R*.9,3.14,6.28);X.fill();for(let i=-3;i<4;i++)dot("#c0282a",x+i*R*.23,y-R*.6,R*.09);box("#111",x-R*.8,y-R*.55,R*1.6,R*.14)}
+if(w==="khoos")for(let i=-2;i<3;i++)emo("🌿",x+i*R*.35,y-R*.95,R*.6);
+if(w==="glass"){X.beginPath();X.arc(x-R*.28,y-R*.05,R*.22,0,7);X.moveTo(x+R*.5,y-R*.05);X.arc(x+R*.28,y-R*.05,R*.22,0,7);X.stroke()}}
+function loop(now){const dt=Math.min((now-last)/1000,.05);last=now;
+const W=C.clientWidth,H=C.clientHeight,dpr=devicePixelRatio||1;if(C.width!==Math.round(W*dpr)){C.width=W*dpr;C.height=H*dpr}else C.height=H*dpr;X.setTransform(dpr,0,0,dpr,0,0);X.textAlign="center";X.textBaseline="middle";
+const u=W/7;cam+=(p.r-cam)*Math.min(1,dt*8);const Y=r=>H-u*2.5-(r-cam)*u;
+const top=Math.min(rows.length-1,Math.ceil(cam+H/u)),bot=Math.max(0,Math.floor(cam-3));
+box("#e9c887",0,0,W,H);
+for(let r=bot;r<=top;r++){const row=rows[r],y=Y(r),stage=r/8|0;box({safe:["#ebca8c","#dfb574"][stage%2],road:"#6b5a4c",sand:"#e4b969",farm:"#8fa257"}[row.t],0,y-u/2,W,u+1);
+if(row.t==="road")for(let i=0;i<7;i+=2)box("#d9c9a5",i*u+u*.2,y-u/2,u*.5,2)}
+for(let r=top;r>=bot;r--){const row=rows[r],y=Y(r);
+for(const c in row.b){const x=(+c+.5)*u,t=row.b[c],lit=Math.abs(p.r-r)<=1&&Math.abs(p.c-c)<=1;if(t==="H")house(x,y,u,row.n[c],lit);else if(t==="B"){house(x,y,u,"بقالة",lit);for(let i=0;i<5;i++)box(i%2?"#fff":"#2f7f78",x-u*.5+i*u*.2,y-u*.28,u*.2,u*.16)}else emo(t,x,y,u*.75)}
+if(r%8===1){box("#7a3514",u*.8,y-u*.3,W-u*1.6,u*.6);X.fillStyle="#ffe7b0";X.font=`700 ${u*.32}px Lalezar`;X.fillText(`حارة أهل ${STOPS[(r/8|0)%STOPS.length][0]}`,W/2,y)}
+if(row.pick){const x=(row.pick.c+.5)*u;row.pick.e==="kleija"?cookie(x,y,u*.26):emo(row.pick.e,x,y,u*.5)}
+for(const m of row.m){if(on){m.x+=m.v*dt;if(m.x>8)m.x=-1;if(m.x<-1)m.x=8}emo(m.e,(m.x+.5)*u,y,u*.8,m.v>0);if(on&&r===p.r&&Math.abs(m.x-p.c)<.6)hit()}
+if(r&&r%8===0){const s=STOPS[(r/8-1)%STOPS.length],big=r>=32&&r<=48;box("#fff6df",0,y+u*.2,W,u*.3);land(s[2],u*1.2,y,u*(big?1:.8));land(s[3]||(big?"palm":s[2]),u*5.8,y,u*(big?.8:.6));X.fillStyle="#42210f";X.font=`700 ${u*.26}px Tajawal`;X.fillText(s[1],W/2,y+u*.35,W*.6)}}
+if(cam<5)land("tower",u*1.2,Y(0),u*1.2);
+kleija((p.c+.5)*u,Y(p.r)+Math.sin(now/180)*2,u,store.wear);
+if(on){const was=idle;idle+=dt;if(idle<3)sr=p.r-5;else{if(was<3){say("تحرك! جتك الغبرة");beep(90,.8)}sr+=dt*1.2;if(sr>=p.r){on=false;rank(`بلعتك الغبرة! نقاطك ${score}`)}}}
+if(idle>=3){const t=Y(sr);box("#b98a4ecc",0,t,W,Math.max(0,H-t));for(let i=0;i<24;i++)dot(i%2?"#c99c5fbb":"#a97a42bb",(i%8+.5)*W/8+Math.sin(now/200+i)*u*.4,t+(i/8|0)*u*.45+Math.cos(now/170+i*2)*u*.2,u*.6)}
+timer=requestAnimationFrame(loop)}
+</script>
+</body>
+</html>
